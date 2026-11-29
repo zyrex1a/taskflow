@@ -18,6 +18,12 @@ export const createTaskCard = ({ id, title, description, priority }) => `
     </div>
   </div>`;
 
+export const updateCounts = () => {
+  ["todo", "doing", "done"].forEach((status) => {
+    $(`#count-${status}`).text($(`#${status} .task-card`).length);
+  });
+};
+
 export const renderTasks = (tasks) => {
   ["todo", "doing", "done"].forEach((status) => {
     const html = tasks
@@ -26,4 +32,5 @@ export const renderTasks = (tasks) => {
       .join("");
     $(`#${status}`).html(html);
   });
+  updateCounts();
 };
