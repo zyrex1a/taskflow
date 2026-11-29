@@ -4,9 +4,25 @@ import { renderTasks } from "./ui.js";
 let tasks = loadTasks();
 const modal = bootstrap.Modal.getOrCreateInstance($("#taskModal")[0]);
 
+const applyFilters = () => {
+  const query = $("#searchInput").val().trim().toLowerCase();
+  const priority = $("#filterPriority").val();
+
+  $(".task-card").each((_, el) => {
+    const task = tasks.find((t) => t.id === Number($(el).data("id")));
+    if (!task) return;
+
+    const matchesText = `${task.title} ${task.description}`.toLowerCase().includes(query);
+    const matchesPriority = !priority || task.priority === priority;
+
+    $(el).toggleClass("d-none", !(matchesText && matchesPriority));
+  });
+};
+
 const persist = () => {
   saveTasks(tasks);
   renderTasks(tasks);
+  applyFilters();
 };
 
 const resetForm = () => {
@@ -62,8 +78,19 @@ $(document).on("click", ".btn-delete", function () {
   persist();
 });
 
-renderTasks(tasks);
+// Recherche et filtres
+$("#searchInput").on("input", applyFilters);
+$("#filterPriority").on("change", applyFilters);
+$("#resetFilters").on("click", () => {
+  $("#searchInput").val("");
+  $("#filterPriority").val("");
+  applyFilters();
+});
 
+renderTasks(tasks);
+applyFilters();
+
+// Drag & drop
 const syncFromDom = () => {
   const byId = new Map(tasks.map((task) => [task.id, task]));
   const next = [];
