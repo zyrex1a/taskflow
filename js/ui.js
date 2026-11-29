@@ -10,7 +10,11 @@ export const createTaskCard = ({ id, title, description, priority }) => `
         <h6 class="card-title mb-1">${escapeHtml(title)}</h6>
         <span class="badge text-bg-${priorityColors[priority]}">${priorityLabels[priority]}</span>
       </div>
-      <p class="card-text small text-muted mb-0">${escapeHtml(description)}</p>
+      <p class="card-text small text-muted mb-2">${escapeHtml(description)}</p>
+      <div class="d-flex gap-1">
+        <button class="btn btn-sm btn-outline-secondary btn-edit" title="Modifier">✏️</button>
+        <button class="btn btn-sm btn-outline-danger btn-delete" title="Supprimer">🗑️</button>
+      </div>
     </div>
   </div>`;
 
