@@ -1,6 +1,6 @@
 import "./theme.js";
 import { loadTasks, saveTasks } from "./storage.js";
-import { renderTasks } from "./ui.js";
+import { renderTasks, updateCounts } from "./ui.js";
 
 let tasks = loadTasks();
 const modal = bootstrap.Modal.getOrCreateInstance($("#taskModal")[0]);
@@ -105,6 +105,7 @@ const syncFromDom = () => {
 
   tasks = next;
   saveTasks(tasks);
+  updateCounts();
 };
 
 $(".task-list").sortable({
