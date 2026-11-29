@@ -1,3 +1,4 @@
+import "./theme.js";
 import { loadTasks, saveTasks } from "./storage.js";
 import { renderTasks } from "./ui.js";
 
