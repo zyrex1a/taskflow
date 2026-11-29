@@ -13,3 +13,17 @@ body {
   border-radius: 8px;
   padding: 0.75rem;
 }
+.task-card {
+  cursor: grab;
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+.task-placeholder {
+  border: 2px dashed #adb5bd;
+  border-radius: 6px;
+  height: 60px;
+  margin-bottom: 0.5rem;
+}

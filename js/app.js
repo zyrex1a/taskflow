@@ -2,6 +2,21 @@ import { loadTasks, saveTasks } from "./storage.js";
 import { renderTasks } from "./ui.js";
 
 let tasks = loadTasks();
+const modal = bootstrap.Modal.getOrCreateInstance($("#taskModal")[0]);
+
+const persist = () => {
+  saveTasks(tasks);
+  renderTasks(tasks);
+};
+
+const resetForm = () => {
+  $("#taskId").val("");
+  $("#taskTitle, #taskDesc").val("").removeClass("is-invalid");
+  $("#taskPriority").val("low");
+  $("#modalTitle").text("Nouvelle tâche");
+};
+
+$("#addBtn").on("click", resetForm);
 
 $("#saveTask").on("click", () => {
   const title = $("#taskTitle").val().trim();
@@ -11,20 +26,62 @@ $("#saveTask").on("click", () => {
     return;
   }
 
-  const task = {
-    id: Date.now(),
-    title,
-    description: $("#taskDesc").val().trim(),
-    priority: $("#taskPriority").val(),
-    status: "todo",
-  };
+  const description = $("#taskDesc").val().trim();
+  const priority = $("#taskPriority").val();
+  const id = Number($("#taskId").val());
 
-  tasks = [...tasks, task];
-  saveTasks(tasks);
-  renderTasks(tasks);
+  if (id) {
+    tasks = tasks.map((t) => (t.id === id ? { ...t, title, description, priority } : t));
+  } else {
+    tasks = [...tasks, { id: Date.now(), title, description, priority, status: "todo" }];
+  }
 
-  bootstrap.Modal.getOrCreateInstance($("#taskModal")[0]).hide();
-  $("#taskTitle, #taskDesc").val("").removeClass("is-invalid");
+  persist();
+  modal.hide();
+  resetForm();
+});
+
+$(document).on("click", ".btn-edit", function () {
+  const id = Number($(this).closest(".task-card").data("id"));
+  const task = tasks.find((t) => t.id === id);
+  if (!task) return;
+
+  $("#taskId").val(task.id);
+  $("#taskTitle").val(task.title).removeClass("is-invalid");
+  $("#taskDesc").val(task.description);
+  $("#taskPriority").val(task.priority);
+  $("#modalTitle").text("Modifier la tâche");
+  modal.show();
+});
+
+$(document).on("click", ".btn-delete", function () {
+  const id = Number($(this).closest(".task-card").data("id"));
+  if (!confirm("Supprimer cette tâche ?")) return;
+
+  tasks = tasks.filter((t) => t.id !== id);
+  persist();
 });
 
 renderTasks(tasks);
+
+const syncFromDom = () => {
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  const next = [];
+
+  ["todo", "doing", "done"].forEach((status) => {
+    $(`#${status} .task-card`).each((_, el) => {
+      const task = byId.get(Number($(el).data("id")));
+      if (task) next.push({ ...task, status });
+    });
+  });
+
+  tasks = next;
+  saveTasks(tasks);
+};
+
+$(".task-list").sortable({
+  connectWith: ".task-list",
+  placeholder: "task-placeholder",
+  tolerance: "pointer",
+  stop: syncFromDom,
+});
